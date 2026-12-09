@@ -45,6 +45,8 @@ qt_add_qml_module(FlightDisplayModule
         NmeaHeadingDialog.qml
         NmeaPositionInit.js
         NmeaPositionInitDialog.qml
+        NmeaUpdate.js
+        NmeaUpdateDialog.qml
         ObstacleDistanceOverlay.qml
         ObstacleDistanceOverlayMap.qml
         ObstacleDistanceOverlayVideo.qml
