@@ -730,7 +730,7 @@ FlightMap {
 
                     QGCButton {
                         Layout.fillWidth: true
-                        text: qsTr("Send ALIGN Position/Heading")
+                        text: qsTr("Send ALIGN Update")
                         onClicked: {
                             const coordinate = QtPositioning.coordinate(mapClickCoord.latitude, mapClickCoord.longitude)
                             nmeaUpdateDialogComponent.createObject(mainWindow, { coordinate: coordinate, mode: 0 }).open()
@@ -740,7 +740,7 @@ FlightMap {
 
                     QGCButton {
                         Layout.fillWidth: true
-                        text: qsTr("Send NAV Position")
+                        text: qsTr("Send NAV Update")
                         onClicked: {
                             const coordinate = QtPositioning.coordinate(mapClickCoord.latitude, mapClickCoord.longitude)
                             nmeaUpdateDialogComponent.createObject(mainWindow, { coordinate: coordinate, mode: 1 }).open()

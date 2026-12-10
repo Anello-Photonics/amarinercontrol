@@ -106,14 +106,14 @@ QGCPopupDialog {
             spacing: ScreenTools.defaultFontPixelWidth
 
             QGCButton {
-                text: qsTr("Align mode")
+                text: qsTr("ALIGN mode")
                 checkable: true
                 checked: root.alignMode
                 Layout.fillWidth: true
                 onClicked: { root.mode = NmeaUpdate.Mode.Align; root.sendStatus = "" }
             }
             QGCButton {
-                text: qsTr("Nav mode")
+                text: qsTr("NAV mode")
                 checkable: true
                 checked: !root.alignMode
                 Layout.fillWidth: true
@@ -126,8 +126,8 @@ QGCPopupDialog {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: root.alignMode
-                ? qsTr("Align: vehicle stationary. Resets position and heading, then holds them. Sets the EKF origin if none exists. Rejected if a speed sensor reports motion or nav mode is latched.")
-                : qsTr("Nav: vehicle moving. Shifts position only; heading is never changed. Needs an EKF origin (GPS, manual, or a previous align). Latches nav until GPS returns: align cannot be used again.")
+                ? qsTr("ALIGN: vehicle stationary. Resets position and heading, then holds them. Sets the EKF origin if none exists. Rejected if a speed sensor reports motion or NAV mode is set.")
+                : qsTr("NAV: vehicle moving. Shifts position only; heading is never changed. Needs an EKF origin (GPS, manual, or a previous ALIGN). NAV set until reboot or GPS returns: ALIGN cannot be used again.")
         }
 
         GridLayout {
@@ -182,7 +182,7 @@ QGCPopupDialog {
                 id: headingField
                 visible: root.alignMode
                 Layout.fillWidth: true
-                placeholderText: qsTr("0 to 360, blank keeps heading")
+                placeholderText: qsTr("0 to 360, or leave blank")
             }
             QGCLabel { text: qsTr("Heading uncertainty (deg)"); visible: root.alignMode && headingField.text.trim().length > 0 }
             UncertaintyInput {
@@ -211,7 +211,7 @@ QGCPopupDialog {
         }
 
         QGCButton {
-            text: root.alignMode ? qsTr("Send align update") : qsTr("Send nav update")
+            text: root.alignMode ? qsTr("Send ALIGN update") : qsTr("Send NAV update")
             enabled: root.sentence.length > 0 && root.opened && mainWindow.active
             autoRepeat: true
             autoRepeatDelay: 500
@@ -238,8 +238,8 @@ QGCPopupDialog {
 
     MessageDialog {
         id: navConfirm
-        title: qsTr("Switch to nav mode?")
-        text: qsTr("Nav mode latches on the autopilot. Align updates will be rejected until GPS is fused again.")
+        title: qsTr("Switch to NAV mode?")
+        text: qsTr("ALIGN mode will be disabled until reboot or GPS becomes available.")
         buttons: MessageDialog.Ok | MessageDialog.Cancel
         onAccepted: root.send()
     }
