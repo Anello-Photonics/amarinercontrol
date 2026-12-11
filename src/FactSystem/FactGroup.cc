@@ -10,6 +10,8 @@
 #include "FactGroup.h"
 #include "QGCLoggingCategory.h"
 
+#include <QtQml/QQmlEngine>
+
 QGC_LOGGING_CATEGORY(FactGroupLog, "qgc.factsystem.factgroup")
 
 FactGroup::FactGroup(int updateRateMsecs, const QString &metaDataFile, QObject *parent, bool ignoreCamelCase)
@@ -98,6 +100,9 @@ Fact *FactGroup::getFact(const QString &name) const
 
     if (_nameToFactMap.contains(camelCaseName)) {
         fact = _nameToFactMap[camelCaseName];
+        // QML must not take ownership of borrowed Facts returned by this
+        // invokable: many are embedded C++ members, not heap allocations.
+        QQmlEngine::setObjectOwnership(fact, QQmlEngine::CppOwnership);
     } else {
         qCWarning(FactGroupLog) << "Unknown Fact" << camelCaseName;
     }
@@ -112,6 +117,8 @@ FactGroup *FactGroup::getFactGroup(const QString &name) const
 
     if (_nameToFactGroupMap.contains(camelCaseName)) {
         factGroup = _nameToFactGroupMap[camelCaseName];
+        // Groups, like their Facts, remain owned by the C++ telemetry model.
+        QQmlEngine::setObjectOwnership(factGroup, QQmlEngine::CppOwnership);
     } else {
         qCWarning(FactGroupLog) << "Unknown FactGroup" << camelCaseName;
     }
