@@ -6,6 +6,11 @@
 // Nav never carries a heading (the autopilot ignores it in nav).
 const Mode = { Align: 0, Nav: 1 }
 
+// Shared by every dialog instance (.pragma library): the map opens a new dialog per click,
+// so this must outlive any one dialog. Set by a successful ALIGN send, cleared by the
+// first NAV attempt after it.
+const sendState = { lastSentAlign: false }
+
 // fields: [utc, lat, lon, alt, hacc, vacc, heading, headingAcc]
 function sentenceFromFields(fields, mode) {
     if (fields.length !== 8 || (mode !== Mode.Align && mode !== Mode.Nav)) return ""

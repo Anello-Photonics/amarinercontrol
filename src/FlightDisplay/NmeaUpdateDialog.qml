@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Dialogs
 import QtCore
 import QtPositioning
 
@@ -18,7 +17,7 @@ QGCPopupDialog {
     property string sendStatus: ""
     property int mode: NmeaUpdate.Mode.Align
     readonly property bool alignMode: mode === NmeaUpdate.Mode.Align
-    property bool lastSentAlign: false   // set by an ALIGN send; cleared by the first NAV attempt after it
+    property bool navConfirmOpen: false  // blocks auto-repeat sends while the NAV prompt is showing
 
     property var commandSettings: Settings {
         category: "NmeaCommands"
@@ -44,7 +43,7 @@ QGCPopupDialog {
             root.commandSettings.destination.trim() || "192.168.0.3",
             Number(root.commandSettings.destinationPort.trim() || "19551"))
         if (!error.length && root.alignMode) {
-            root.lastSentAlign = true
+            NmeaUpdate.sendState.lastSentAlign = true
         }
         root.sendStatus = error.length ? error
             : (root.alignMode ? qsTr("Align update queued for transmission. Device acceptance is not confirmed.")
@@ -217,9 +216,18 @@ QGCPopupDialog {
             autoRepeatDelay: 500
             autoRepeatInterval: 500
             onClicked: {
-                if (!root.alignMode && root.lastSentAlign) {
-                    root.lastSentAlign = false   // latch: only the first NAV attempt after ALIGN prompts
-                    navConfirm.open()
+                if (root.navConfirmOpen) {
+                    return
+                }
+                if (!root.alignMode && NmeaUpdate.sendState.lastSentAlign) {
+                    NmeaUpdate.sendState.lastSentAlign = false   // latch: only the first NAV attempt after ALIGN prompts
+                    root.navConfirmOpen = true
+                    mainWindow.showMessageDialog(
+                        qsTr("Switch to NAV mode?"),
+                        qsTr("ALIGN mode will be disabled until reboot or GPS becomes available."),
+                        Dialog.Ok | Dialog.Cancel,
+                        function() { root.send() },
+                        function() { root.navConfirmOpen = false })
                 } else {
                     root.send()
                 }
@@ -235,13 +243,5 @@ QGCPopupDialog {
             text: root.sendStatus
             visible: text.length > 0
         }
-    }
-
-    MessageDialog {
-        id: navConfirm
-        title: qsTr("Switch to NAV mode?")
-        text: qsTr("ALIGN mode will be disabled until reboot or GPS becomes available.")
-        buttons: MessageDialog.Ok | MessageDialog.Cancel
-        onAccepted: root.send()
     }
 }
