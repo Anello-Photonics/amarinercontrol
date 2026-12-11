@@ -18,7 +18,7 @@ QGCPopupDialog {
     property string sendStatus: ""
     property int mode: NmeaUpdate.Mode.Align
     readonly property bool alignMode: mode === NmeaUpdate.Mode.Align
-    property bool navSent: false   // nav latches on the autopilot; warn before the first one
+    property bool lastSentAlign: false   // set by an ALIGN send; cleared by the first NAV attempt after it
 
     property var commandSettings: Settings {
         category: "NmeaCommands"
@@ -43,8 +43,8 @@ QGCPopupDialog {
             root.sentence, true,
             root.commandSettings.destination.trim() || "192.168.0.3",
             Number(root.commandSettings.destinationPort.trim() || "19551"))
-        if (!error.length && !root.alignMode) {
-            root.navSent = true
+        if (!error.length && root.alignMode) {
+            root.lastSentAlign = true
         }
         root.sendStatus = error.length ? error
             : (root.alignMode ? qsTr("Align update queued for transmission. Device acceptance is not confirmed.")
@@ -217,7 +217,8 @@ QGCPopupDialog {
             autoRepeatDelay: 500
             autoRepeatInterval: 500
             onClicked: {
-                if (!root.alignMode && !root.navSent) {
+                if (!root.alignMode && root.lastSentAlign) {
+                    root.lastSentAlign = false   // latch: only the first NAV attempt after ALIGN prompts
                     navConfirm.open()
                 } else {
                     root.send()
