@@ -7,8 +7,8 @@
 const Mode = { Align: 0, Nav: 1 }
 
 // Shared by every dialog instance (.pragma library): the map opens a new dialog per click,
-// so this must outlive any one dialog. Set by a successful ALIGN send, cleared by the
-// first NAV attempt after it.
+// so this must outlive any one dialog. Set by a successful ALIGN send, cleared when the
+// user confirms OK on the NAV prompt.
 const sendState = { lastSentAlign: false }
 
 // fields: [utc, lat, lon, alt, hacc, vacc, heading, headingAcc]

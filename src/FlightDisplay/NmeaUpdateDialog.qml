@@ -220,13 +220,15 @@ QGCPopupDialog {
                     return
                 }
                 if (!root.alignMode && NmeaUpdate.sendState.lastSentAlign) {
-                    NmeaUpdate.sendState.lastSentAlign = false   // latch: only the first NAV attempt after ALIGN prompts
                     root.navConfirmOpen = true
                     mainWindow.showMessageDialog(
                         qsTr("Switch to NAV mode?"),
                         qsTr("ALIGN mode will be disabled until reboot or GPS becomes available."),
                         Dialog.Ok | Dialog.Cancel,
-                        function() { root.send() },
+                        function() {
+                            NmeaUpdate.sendState.lastSentAlign = false   // latch on OK only; Cancel prompts again next time
+                            root.send()
+                        },
                         function() { root.navConfirmOpen = false })
                 } else {
                     root.send()
