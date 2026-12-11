@@ -37,6 +37,7 @@
 #include "FactSystemTestGeneric.h"
 #include "FactSystemTestPX4.h"
 #include "ParameterManagerTest.h"
+#include "FactGroupOwnershipTest.h"
 
 // FollowMe
 #include "FollowMeTest.h"
@@ -142,6 +143,7 @@ int runTests(bool stress, QStringView unitTestOptions)
     UT_REGISTER_TEST(FactSystemTestGeneric)
     UT_REGISTER_TEST(FactSystemTestPX4)
     UT_REGISTER_TEST(ParameterManagerTest)
+    UT_REGISTER_TEST(FactGroupOwnershipTest)
 
     // FollowMe
     UT_REGISTER_TEST(FollowMeTest)

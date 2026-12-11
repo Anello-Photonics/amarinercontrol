@@ -57,6 +57,7 @@ add_subdirectory(FactSystem)
 add_qgc_test(FactSystemTestGeneric)
 add_qgc_test(FactSystemTestPX4)
 add_qgc_test(ParameterManagerTest)
+add_qgc_test(FactGroupOwnershipTest)
 
 add_subdirectory(FollowMe)
 add_qgc_test(FollowMeTest)
