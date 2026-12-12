@@ -34,6 +34,10 @@ class VehicleEstimatorStatusFactGroup : public FactGroup
     Q_PROPERTY(Fact *tasRatio                       READ tasRatio                       CONSTANT)
     Q_PROPERTY(Fact *horizPosAccuracy               READ horizPosAccuracy               CONSTANT)
     Q_PROPERTY(Fact *vertPosAccuracy                READ vertPosAccuracy                CONSTANT)
+    Q_PROPERTY(Fact *alignMode                      READ alignMode                      CONSTANT)
+    Q_PROPERTY(Fact *navMode                        READ navMode                        CONSTANT)
+    Q_PROPERTY(Fact *gpsMode                        READ gpsMode                        CONSTANT)
+    Q_PROPERTY(Fact *estMode                        READ estMode                        CONSTANT)
 
 public:
     explicit VehicleEstimatorStatusFactGroup(QObject *parent = nullptr);
@@ -58,6 +62,24 @@ public:
     Fact *tasRatio() { return &_tasRatioFact; }
     Fact *horizPosAccuracy() { return &_horizPosAccuracyFact; }
     Fact *vertPosAccuracy() { return &_vertPosAccuracyFact; }
+    Fact *alignMode() { return &_alignModeFact; }
+    Fact *navMode() { return &_navModeFact; }
+    Fact *gpsMode() { return &_gpsModeFact; }
+    Fact *estMode() { return &_estModeFact; }
+
+    // ANELLO: custom flags packed by our PX4 into spare upper bits of ESTIMATOR_STATUS.flags
+    // (standard ESTIMATOR_STATUS_FLAGS only use bits 0-11). Must match PX4 ESTIMATOR_STATUS.hpp.
+    static constexpr uint16_t AnelloFlagAlignMode = (1 << 12);
+    static constexpr uint16_t AnelloFlagNavMode   = (1 << 13);
+    static constexpr uint16_t AnelloFlagGps       = (1 << 14);
+
+    // Values of the estMode fact
+    enum EstMode {
+        EstModeNone  = 0,   // align, nav and gps flags are all 0
+        EstModeAlign = 1,
+        EstModeNav   = 2,
+        EstModeGps   = 3,
+    };
 
     // Overrides from FactGroup
     void handleMessage(Vehicle *vehicle, const mavlink_message_t &message) final;
@@ -83,4 +105,8 @@ private:
     Fact _tasRatioFact = Fact(0, QStringLiteral("tasRatio"), FactMetaData::valueTypeFloat);
     Fact _horizPosAccuracyFact = Fact(0, QStringLiteral("horizPosAccuracy"), FactMetaData::valueTypeFloat);
     Fact _vertPosAccuracyFact = Fact(0, QStringLiteral("vertPosAccuracy"), FactMetaData::valueTypeFloat);
+    Fact _alignModeFact = Fact(0, QStringLiteral("alignMode"), FactMetaData::valueTypeBool);
+    Fact _navModeFact = Fact(0, QStringLiteral("navMode"), FactMetaData::valueTypeBool);
+    Fact _gpsModeFact = Fact(0, QStringLiteral("gpsMode"), FactMetaData::valueTypeBool);
+    Fact _estModeFact = Fact(0, QStringLiteral("estMode"), FactMetaData::valueTypeUint8);
 };
