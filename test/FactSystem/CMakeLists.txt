@@ -1,5 +1,7 @@
 target_sources(${CMAKE_PROJECT_NAME}
     PRIVATE
+        FactGroupOwnershipTest.cc
+        FactGroupOwnershipTest.h
         FactSystemTestBase.cc
         FactSystemTestBase.h
         FactSystemTestGeneric.cc
