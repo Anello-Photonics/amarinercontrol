@@ -8,6 +8,7 @@
  ****************************************************************************/
 
 import QtQuick
+import "NetworkParameter.js" as NetworkParameter
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
@@ -32,12 +33,16 @@ QGCPopupDialog {
     property string validateValue
     property bool   setFocus:       true    ///< true: focus is set to text field on display, false: focus not set (works around strange virtual keyboard bug with FactValueSlider
 
+    readonly property bool _networkAddress: NetworkParameter.isAddress(fact.name)
+    readonly property bool _networkProtocol: fact.name === "NET_CFG_PROTO"
+    readonly property bool _networkParameter: _networkAddress || _networkProtocol
+
     property real   _editFieldWidth:            ScreenTools.defaultFontPixelWidth * 20
     property bool   _longDescriptionAvailable:  fact.longDescription != ""
     property bool   _editingParameter:          fact.componentId != 0
     property bool   _allowForceSave:            QGroundControl.corePlugin.showAdvancedUI && _editingParameter
     property bool   _allowDefaultReset:         fact.defaultValueAvailable
-    property bool   _showCombo:                 fact.enumStrings.length !== 0 && fact.bitmaskStrings.length === 0 && !validate
+    property bool   _showCombo:                 !_networkParameter && fact.enumStrings.length !== 0 && fact.bitmaskStrings.length === 0 && !validate
     property var    _numberedEnumStrings:       fact.enumStrings.map((label, idx) => qsTr("%1: %2").arg(fact.enumValues[idx]).arg(label))
 
     ParameterEditorController { id: controller; }
@@ -45,6 +50,8 @@ QGCPopupDialog {
     QGCPalette { id: qgcPal; colorGroupEnabled: true }
 
     function _proposedFactValue() {
+        if (_networkAddress) return NetworkParameter.parseAddress(valueField.text)
+        if (_networkProtocol) return networkProtocolCombo.currentIndex
         if (bitmaskColumn.visible && !manualEntry.checked) {
             return bitmaskValue()
         } else if (factCombo.visible && !manualEntry.checked) {
@@ -55,6 +62,24 @@ QGCPopupDialog {
     }
 
     function _saveFactValue() {
+        if (_networkParameter) {
+            const value = _proposedFactValue()
+            if (value === null || (_networkProtocol && value < 0)) {
+                validationError.text = _networkAddress
+                    ? qsTr("Enter an IPv4 address with four numbers from 0 to 255 (for example, 192.168.0.3).")
+                    : qsTr("Select a network protocol.")
+                preventClose = true
+                return false
+            }
+            const error = fact.validate(value, false)
+            if (error !== "") {
+                validationError.text = error
+                preventClose = true
+                return false
+            }
+            fact.rawValue = value
+            return true
+        }
         if (bitmaskColumn.visible && !manualEntry.checked) {
             fact.value = _proposedFactValue()
             fact.valueChanged(fact.value)
@@ -118,7 +143,7 @@ QGCPopupDialog {
                 forceSave.visible = true
             }
         } else {
-            valueField.text = fact.valueString
+            valueField.text = _networkAddress ? NetworkParameter.display(fact.name, fact.rawValue) : fact.valueString
         }
     }
 
@@ -144,10 +169,18 @@ QGCPopupDialog {
                 unitsLabel:         fact.units
                 showUnits:          fact.units != ""
                 focus:              setFocus && visible
-                inputMethodHints:   (fact.typeIsString || ScreenTools.isiOS) ? // iOS numeric keyboard has no done button, we can't use it
+                inputMethodHints:   (_networkAddress || fact.typeIsString || ScreenTools.isiOS) ? // iOS numeric keyboard has no done button, we can't use it
                                         Qt.ImhNone :
                                         Qt.ImhFormattedNumbersOnly  // Forces use of virtual numeric keyboard
-                visible:            !_showCombo || validate || manualEntry.checked
+                visible:            !_networkProtocol && (!_showCombo || validate || manualEntry.checked)
+            }
+
+            QGCComboBox {
+                id: networkProtocolCombo
+                width: _editFieldWidth
+                model: NetworkParameter.protocolLabels()
+                visible: _networkProtocol
+                Component.onCompleted: currentIndex = _networkProtocol && Number(fact.rawValue) >= 0 && Number(fact.rawValue) <= 3 ? Number(fact.rawValue) : -1
             }
 
             QGCComboBox {
@@ -188,7 +221,7 @@ QGCPopupDialog {
         Column {
             id:         bitmaskColumn
             spacing:    ScreenTools.defaultFontPixelHeight / 2
-            visible:    fact.bitmaskStrings.length > 0
+            visible:    !_networkParameter && fact.bitmaskStrings.length > 0
 
             Repeater {
                 id:     bitmaskRepeater
@@ -226,16 +259,16 @@ QGCPopupDialog {
             QGCLabel {
                 id:         minValueDisplay
                 text:       qsTr("Min: ") + fact.minString
-                visible:    !fact.minIsDefaultForType
+                visible:    !_networkParameter && !fact.minIsDefaultForType
             }
 
             QGCLabel {
                 text:       qsTr("Max: ") + fact.maxString
-                visible:    !fact.maxIsDefaultForType
+                visible:    !_networkParameter && !fact.maxIsDefaultForType
             }
 
             QGCLabel {
-                text:       qsTr("Default: ") + fact.defaultValueString
+                text:       qsTr("Default: ") + (_networkParameter ? NetworkParameter.display(fact.name, fact.defaultValue) : fact.defaultValueString)
                 visible:    _allowDefaultReset
             }
         }
@@ -277,7 +310,7 @@ QGCPopupDialog {
             text:       qsTr("Manual Entry")
 
             onClicked: {
-                valueField.text = fact.valueString
+                valueField.text = _networkAddress ? NetworkParameter.display(fact.name, fact.rawValue) : fact.valueString
             }
         }
 
