@@ -8,6 +8,7 @@
  ****************************************************************************/
 
 import QtQuick
+import "NetworkParameter.js" as NetworkParameter
 import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
@@ -304,6 +305,9 @@ Item {
                 }
 
                 function col1String() {
+                    if (NetworkParameter.isNetwork(fact.name)) {
+                        return NetworkParameter.display(fact.name, fact.rawValue)
+                    }
                     if (fact.enumStrings.length === 0) {
                         return fact.valueString + " " + fact.units
                     }

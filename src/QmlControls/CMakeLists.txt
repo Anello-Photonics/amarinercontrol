@@ -72,6 +72,7 @@ qt_add_qml_module(QGroundControlControlsModule
     VERSION 1.0
     RESOURCE_PREFIX /qml
     QML_FILES
+        NetworkParameter.js
         AltModeDialog.qml
         AppSettings.qml
         APMSubMotorDisplay.qml
