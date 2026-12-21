@@ -25,6 +25,11 @@ ColumnLayout {
         visible:                _showSingleVehicleUI
     }
 
+    EstimatorModeDisplay {
+        Layout.alignment:       Qt.AlignTop | Qt.AlignRight
+        visible:                _showSingleVehicleUI
+    }
+
     TerrainProgress {
         Layout.alignment:       Qt.AlignTop
         Layout.preferredWidth:  _rightPanelWidth
