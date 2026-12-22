@@ -671,11 +671,16 @@ FlightMap {
         }
     }
 
+    Component {
+        id: nmeaPositionInitDialogComponent
+
+        NmeaPositionInitDialog { }
+    }
 
     Component {
-        id: nmeaUpdateDialogComponent
+        id: nmeaHeadingDialogComponent
 
-        NmeaUpdateDialog { }
+        NmeaHeadingDialog { }
     }
 
     Component {
@@ -730,20 +735,19 @@ FlightMap {
 
                     QGCButton {
                         Layout.fillWidth: true
-                        text: qsTr("Send ALIGN Update")
+                        text: qsTr("Send NMEA position")
                         onClicked: {
                             const coordinate = QtPositioning.coordinate(mapClickCoord.latitude, mapClickCoord.longitude)
-                            nmeaUpdateDialogComponent.createObject(mainWindow, { coordinate: coordinate, mode: 0 }).open()
+                            nmeaPositionInitDialogComponent.createObject(mainWindow, { coordinate: coordinate }).open()
                             mapClickDropPanel.close()
                         }
                     }
 
                     QGCButton {
                         Layout.fillWidth: true
-                        text: qsTr("Send NAV Update")
+                        text: qsTr("Send NMEA heading")
                         onClicked: {
-                            const coordinate = QtPositioning.coordinate(mapClickCoord.latitude, mapClickCoord.longitude)
-                            nmeaUpdateDialogComponent.createObject(mainWindow, { coordinate: coordinate, mode: 1 }).open()
+                            nmeaHeadingDialogComponent.createObject(mainWindow).open()
                             mapClickDropPanel.close()
                         }
                     }

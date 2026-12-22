@@ -7,7 +7,6 @@ qt_add_qml_module(FlightDisplayModule
     QML_FILES
         CustomGuidedActionsController.qml
         DefaultChecklist.qml
-        EstimatorModeDisplay.qml
         FixedWingChecklist.qml
         FlightDisplayViewDummy.qml
         FlightDisplayViewVideo.qml
@@ -46,8 +45,6 @@ qt_add_qml_module(FlightDisplayModule
         NmeaHeadingDialog.qml
         NmeaPositionInit.js
         NmeaPositionInitDialog.qml
-        NmeaUpdate.js
-        NmeaUpdateDialog.qml
         ObstacleDistanceOverlay.qml
         ObstacleDistanceOverlayMap.qml
         ObstacleDistanceOverlayVideo.qml
