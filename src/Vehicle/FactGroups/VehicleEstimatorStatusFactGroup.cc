@@ -33,6 +33,12 @@ VehicleEstimatorStatusFactGroup::VehicleEstimatorStatusFactGroup(QObject *parent
     _addFact(&_tasRatioFact);
     _addFact(&_horizPosAccuracyFact);
     _addFact(&_vertPosAccuracyFact);
+    _addFact(&_alignModeFact);
+    _addFact(&_navModeFact);
+    _addFact(&_gpsModeFact);
+    _addFact(&_estModeFact);
+
+    _estModeFact.setRawValue(EstModeNone);
 }
 
 void VehicleEstimatorStatusFactGroup::handleMessage(Vehicle *vehicle, const mavlink_message_t &message)
@@ -66,6 +72,25 @@ void VehicleEstimatorStatusFactGroup::handleMessage(Vehicle *vehicle, const mavl
     tasRatio()->setRawValue(estimatorStatus.tas_ratio);
     horizPosAccuracy()->setRawValue(estimatorStatus.pos_horiz_accuracy);
     vertPosAccuracy()->setRawValue(estimatorStatus.pos_vert_accuracy);
+
+    const bool align = !!(estimatorStatus.flags & AnelloFlagAlignMode);
+    const bool nav   = !!(estimatorStatus.flags & AnelloFlagNavMode);
+    const bool gps   = !!(estimatorStatus.flags & AnelloFlagGps);
+    alignMode()->setRawValue(align);
+    navMode()->setRawValue(nav);
+    gpsMode()->setRawValue(gps);
+
+    // estMode is the currently active mode, "--" (EstModeNone) when all three flags are 0.
+    // ALIGN/NAV win over GPS.
+    if (align) {
+        estMode()->setRawValue(EstModeAlign);
+    } else if (nav) {
+        estMode()->setRawValue(EstModeNav);
+    } else if (gps) {
+        estMode()->setRawValue(EstModeGps);
+    } else {
+        estMode()->setRawValue(EstModeNone);
+    }
 
     _setTelemetryAvailable(true);
 }

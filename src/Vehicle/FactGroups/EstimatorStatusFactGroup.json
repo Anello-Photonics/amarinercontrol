@@ -130,6 +130,32 @@
     "type":             "float",
     "decimalPlaces":    2,
     "default":          null
+},
+{
+    "name":         "alignMode",
+    "shortDesc":    "Align Mode",
+    "type":         "bool",
+    "default":      false
+},
+{
+    "name":         "navMode",
+    "shortDesc":    "Nav Mode",
+    "type":         "bool",
+    "default":      false
+},
+{
+    "name":         "gpsMode",
+    "shortDesc":    "GPS Mode",
+    "type":         "bool",
+    "default":      false
+},
+{
+    "name":         "estMode",
+    "shortDesc":    "Estimator Mode",
+    "type":         "uint8",
+    "enumStrings":  "--,ALIGN,NAV,GPS",
+    "enumValues":   "0,1,2,3",
+    "default":      0
 }
 ]
 }
